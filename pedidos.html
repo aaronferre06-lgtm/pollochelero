@@ -421,7 +421,7 @@ label.campo small{font-weight:500;color:var(--muted);font-size:16px}
 
   function cajaIzipay(total, P, Z){
     const conTarjeta = total && P.tarjeta ? total * (1 + P.tarjeta/100) : 0;
-    const otro = P.yape ? el('details', {class:'pago-otro'}, el('summary', {}, '¿No te funciona el QR?'),
+    const otro = (P.yape && !P.plin) ? el('details', {class:'pago-otro'}, el('summary', {}, '¿No te funciona el QR?'),
       el('p', {class:'pago-nota', text:'También puedes yapear al número:'}),
       el('div', {class:'pago-num'}, el('div', {}, el('small', {text:'Al número'}), el('span', {class:'cel', text:celBonito(P.yape)})),
         el('button', {type:'button', class:'btn claro', onclick:ev => copiar(String(P.yape).replace(/\D/g,''), ev.currentTarget, 'Número copiado')}, 'Copiar número')),
