@@ -438,6 +438,7 @@ label.campo small{font-weight:500;color:var(--muted);font-size:16px}
         el('a', {class:'btn claro', href:Z.png || Z.qr, download:'QR-El-Pollo-Chelero.png'}, 'Guardar QR'),
         el('button', {type:'button', class:'btn verde', onclick:abrirYape}, 'Abrir Yape')),
       el('p', {class:'pago-nota', text:'Si pagas desde otro celular, solo escanea el QR de la pantalla.'}),
+      P.plin ? el('p', {class:'pago-nota'}, 'También puedes yapear o plinear al ', el('b', {text:celBonito(P.plin)}), '.') : null,
       otro,
       P.tarjeta ? el('p', {class:'pago-nota', text:'Con tarjeta se cobra ' + P.tarjeta + ' % más' + (conTarjeta ? ': ' + sol(conTarjeta) + '.' : '.')}) : null,
       el('p', {class:'pago-nota', text:st.donde === 'mesa' ? 'Puedes pagar ahora o al terminar de comer.' : 'Después de pagar, manda la captura por el mismo WhatsApp.'}));

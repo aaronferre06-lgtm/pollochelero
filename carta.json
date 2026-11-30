@@ -3,14 +3,15 @@
   "mesas": 6,
   "pago": {
     "izipay": {
-      "qr": "pago-qr.svg",
-      "png": "pago-qr.png",
+      "qr": "pago-qr2.svg",
+      "png": "pago-qr2.png",
       "nombre": ""
     },
     "yape": "948739725",
     "nombre": "Eugenio Celso Ferre Aguilar",
     "qr": "yape-qr.svg",
-    "tarjeta": 5
+    "tarjeta": 5,
+    "plin": "997496677"
   },
   "horario": {
     "menu": [
