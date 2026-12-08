@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#B3261E">
 <title>Pide aquí · El Pollo Chelero</title>
+<link rel="icon" href="logo-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
@@ -181,12 +182,36 @@ label.campo small{font-weight:500;color:var(--muted);font-size:16px}
 @media print{.barra,.toast,.noimp{display:none!important}body{background:#fff;padding:0}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion:no-preference){.plato.tiene{transition:border-color .2s}}
+
+/* diseño nuevo: tarjetas con foto, cabecera con logo */
+.cabecera{margin:-16px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;background:var(--brasa);color:#fff;padding:16px 18px 18px;display:flex;align-items:center;gap:14px;border-bottom:5px solid var(--oro);border-radius:0 0 26px 26px}
+.cabecera img{width:78px;height:78px;border-radius:50%;flex:none;background:var(--oro);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.cabecera h1{font-size:clamp(30px,8vw,40px);color:#fff}
+.cabecera p{margin:4px 0 0;color:#FFE1DC;font-weight:600}
+.saltos{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;margin:-10px 0 -12px}
+.saltos button{flex:none;border:2px solid var(--brasa);background:var(--paper);color:var(--brasa);border-radius:999px;padding:7px 16px;font-weight:700;font-size:17px}
+.saltos button:active{background:var(--brasa);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.plato{flex-direction:column;align-items:stretch;padding:0;gap:0;border-radius:18px;overflow:hidden;border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.plato.tiene{border:3px solid var(--ok);padding:0;box-shadow:0 2px 0 var(--ok)}
+.plato .foto{aspect-ratio:4/3;border-radius:0}
+.plato .foto .ref{left:6px;right:auto;font-size:11px}
+.plato .txt{padding:10px 12px 4px}
+.plato .nom{font-size:18px}
+.plato .acc{width:auto;padding:6px 10px 12px}
+.plato .acc .btn{min-height:48px;font-size:18px;border-radius:12px}
+.plato .cant{grid-template-columns:46px minmax(0,1fr) 46px}
+.plato .cant button{height:46px}
+.pop{animation:pop .32s}
+@keyframes pop{50%{transform:scale(1.06)}}
+.barra{border-radius:20px 20px 0 0}
 </style>
 </head>
 <body>
 <div id="app"><p>Cargando la carta…</p></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="fotos.js"></script>
 <script>
 (function(){
   'use strict';
@@ -318,10 +343,13 @@ label.campo small{font-weight:500;color:var(--muted);font-size:16px}
 
   /* ---------- fotos: solo las que ponga el local en la hoja ---------- */
   function fotoDe(it){
-    if(!it.f) return null;
-    const im = el('img', {class:'mini-foto', src:it.f, alt:'', loading:'lazy'});
-    im.onerror = () => im.remove();
-    return im;
+    let u = it.f, ref = false;
+    if(!u && window.FotosPlatos){ const k = FotosPlatos.fija(it.n); if(k && FotosPlatos.FIJAS[k]){ u = FotosPlatos.FIJAS[k].u; ref = true; } }
+    const box = el('div', {class:'foto'});
+    if(!u){ box.innerHTML = ICON[/bebida|gaseosa|chicha|cerveza|guarana|kola/.test(norm(it.n + ' ' + (it.sec||''))) ? 'bebida' : /pollo/.test(norm(it.n)) ? 'pollo' : 'plato']; return box; }
+    const im = el('img', {src:u, alt:'', loading:'lazy'}); im.onerror = () => im.remove();
+    box.appendChild(im); if(ref) box.appendChild(el('span', {class:'ref', text:'Foto referencial'}));
+    return box;
   }
 
   /* ---------- dónde está el cliente ---------- */
@@ -458,6 +486,8 @@ label.campo small{font-weight:500;color:var(--muted);font-size:16px}
   function agregar(it){
     if(it.menu && C.entradas.length){ elegirEntrada(it); return; }
     sumar(it.id, '', 1); pintar();
+    const b = document.querySelector('.barra'); if(b){ b.classList.add('pop'); }
+    if(navigator.vibrate) try{ navigator.vibrate(20); }catch(e){}
   }
   function hojaModal(label, contenido){
     const v = el('div', {class:'velo', role:'dialog', 'aria-modal':'true', 'aria-label':label});
@@ -484,8 +514,8 @@ label.campo small{font-weight:500;color:var(--muted);font-size:16px}
   }
   function vistaCliente(){
     const out = [];
-    out.push(el('div', {class:'top'}, el('div', {class:'sello', html:SELLO}),
-      el('div', {}, el('h1', {text:'El Pollo Chelero'}), el('p', {text:'Pide aquí y te lo llevamos'}))));
+    out.push(el('div', {class:'cabecera'}, el('img', {src:'logo-192.png', alt:'Logo de El Pollo Chelero'}),
+      el('div', {}, el('h1', {text:'El Pollo Chelero'}), el('p', {text:st.donde === 'mesa' ? 'Pide desde tu mesa, sin esperar al mozo' : 'Pide aquí y te lo llevamos'}))));
     if(st.donde === 'mesa') out.push(el('div', {class:'lugar'}, el('b', {text:'Mesa ' + st.mesa}), el('span', {text:'Tu pedido llega a la cocina'})));
     if(st.donde === 'llevar') out.push(el('div', {class:'lugar'}, el('b', {text:'Para llevar'}), el('span', {text:'Te llamamos cuando esté listo'})));
     out.push(el('ol', {class:'pasos', 'aria-label':'Cómo pedir'},
@@ -500,7 +530,10 @@ label.campo small{font-weight:500;color:var(--muted);font-size:16px}
       el('button', {type:'button', class:'turno', 'aria-pressed':String(st.turno === 'polleria'), onclick:() => { st.turno = 'polleria'; pintar(); window.scrollTo(0, 0); }}, el('small', {text:'De noche'}), 'Pollería')));
     const bebidas = C.secs.map((g, i) => /bebida/.test(norm(g.t)) ? seccion('c' + i, g.t, [], g.items) : null).filter(Boolean);
     const carta = C.secs.map((g, i) => seccion('c' + i, g.t, [], g.items));
-    if(st.turno === 'menu'){ if(menu) out.push(menu); out.push(...bebidas); } else out.push(...carta);
+    const visibles = st.turno === 'menu' ? [menu, ...bebidas].filter(Boolean) : carta;
+    if(visibles.length > 1) out.push(el('nav', {class:'saltos', 'aria-label':'Secciones'}, visibles.map(sx => { const h = sx.querySelector('h2');
+      return el('button', {type:'button', onclick:() => { const y = sx.getBoundingClientRect().top + window.scrollY - 60; window.scrollTo({top:y, behavior:'smooth'}); }}, h ? h.textContent : ''); })));
+    out.push(...visibles);
     if(!menu && !carta.length) out.push(el('p', {class:'aviso', text:'En este momento no estamos tomando pedidos por aquí. Acércate a caja.'}));
     const {q, t} = totales();
     if(q > 0) out.push(el('div', {class:'barra'}, el('div', {class:'in'},
