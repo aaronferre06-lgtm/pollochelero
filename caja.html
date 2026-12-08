@@ -555,6 +555,21 @@ details.agregar[open] summary::after{content:"–"}
     st.pedidos = st.pedidos.filter(x => x.id !== p.id); pintarPedidos();
     try{ await llamar({accion:'atendido', id:p.id}); }catch(e){ toast('Sin internet: se marcará cuando vuelva la señal.'); }
   }
+  function comandaBytes(p){
+    const E = '\x1b', G = '\x1d', ancho = 32;
+    const sinTilde = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ñ/g, 'n').replace(/Ñ/g, 'N').replace(/[^\x20-\x7e\n]/g, '');
+    const corta = (t, w) => { const out = []; let l = ''; sinTilde(t).split(' ').forEach(x => { if((l + ' ' + x).trim().length > w){ if(l) out.push(l); l = x; } else l = (l + ' ' + x).trim(); }); if(l) out.push(l); return out; };
+    let t = E + '@' + E + 'a\x01' + G + '!\x11' + 'COMANDA\n' + sinTilde(p.lugar || '').toUpperCase() + '\n' + G + '!\x00';
+    t += 'N. ' + sinTilde(p.num) + '  ' + sinTilde(p.hora || horaAhora()) + '\n' + E + 'a\x00' + '-'.repeat(ancho) + '\n';
+    (p.items || []).forEach(x => { t += G + '!\x01' + E + 'E\x01' + corta(x.q + ' x ' + x.n, ancho).join('\n') + '\n' + E + 'E\x00' + G + '!\x00'; if(x.e) t += corta('   > ' + x.e, ancho).join('\n') + '\n'; });
+    const nota = String(p.detalle || '').split('\n').find(l => /^Nota:/.test(l)); if(nota) t += '-'.repeat(ancho) + '\n' + corta(nota, ancho).join('\n') + '\n';
+    t += '-'.repeat(ancho) + '\n' + 'Total: S/ ' + num(p.total).toFixed(2) + '\n\n\n\n' + G + 'V\x42\x00';
+    return t;
+  }
+  function imprimir(p){
+    const b64 = btoa(comandaBytes(p));
+    location.href = 'intent:base64,' + b64 + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+  }
   function pasarAVenta(p){
     p.items.forEach(x => {
       const it = ITEMS.find(i => norm(i.n) === norm(x.n)) || {id:'p-' + norm(x.n), n:x.n, p:num(x.p)};
@@ -583,6 +598,7 @@ details.agregar[open] summary::after{content:"–"}
         el('small', {style:'color:var(--muted);font-weight:700', text:'N.° ' + p.num + ' · ' + p.hora}),
         el('p', {class:'det', text:lineas}),
         el('div', {class:'bts'},
+          el('button', {type:'button', class:'btn', style:'background:#241914;color:#fff', onclick:() => imprimir(p)}, 'Imprimir comanda'),
           el('button', {type:'button', class:'btn verde', onclick:() => pasarAVenta(p)}, 'Pasar a la venta'),
           el('button', {type:'button', class:'btn claro', onclick:() => atendido(p)}, 'Ya lo atendí'))));
     });
